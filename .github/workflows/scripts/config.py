@@ -117,21 +117,21 @@ PAGE_SIZE_16K_KERNELS = ("6.1", "6.6", "6.12", "6.18")
 # ---------------------------------------------------------------------------
 
 KSU_REPO_CONFIG = {
-    "repo_url": "https://github.com/SukiSU-Ultra/SukiSU-Ultra.git",
+    "repo_url": "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU.git",
     # setup.sh 固定从 main 获取；脚本本身接受任意分支 / tag / commit 作为第一个参数
-    "setup_script": "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh",
+    "setup_script": "https://git.zako.shirkneko.top:20004/api/v1/repos/shirkneko/SukiSU/raw/kernel/build-all.sh?ref=main",
 }
 
 SUSFS_REPO_CONFIG = {
     # 5.10 / 5.15 / 6.1 / 6.6 使用 ShirkNeko fork；6.12 目前只有 simonpunk 分支。
-    "default_url": "https://github.com/ShirkNeko/susfs4ksu.git",
+    "default_url": "https://gitlab.com/simonpunk/susfs4ksu.git",
     "android16_url": "https://gitlab.com/simonpunk/susfs4ksu.git",
 }
 SUSFS_618_BRANCH = "gki-android17-6.18"
 SUSFS_618_BUNDLE = Path(__file__).resolve().parent.parent / "vendor" / "susfs618" / "kernel_patches"
 SUSFS_COMPAT_SCRIPTS = Path(__file__).resolve().parent.parent / "vendor" / "scripts"
 
-SUKISU_PATCH_REPO_CONFIG = {"repo_url": "https://github.com/ShirkNeko/SukiSU_patch.git"}
+SUKISU_PATCH_REPO_CONFIG = {"repo_url": "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU_Patch.git"}
 
 ANYKERNEL_CONFIG = {
     "repo_url": "https://github.com/WildPlusKernel/AnyKernel3.git",
@@ -166,7 +166,7 @@ OP8E_PATCH_URL = "https://github.com/zzh20188/GKI_KernelSU_SUSFS/raw/refs/heads/
 # KPM 修补工具（SukiSU_KernelPatch_patch releases）
 KPM_TOOLS_VERSION = "0.14.0"
 KPM_TOOLS_BASE = (
-    "https://github.com/SukiSU-Ultra/SukiSU_KernelPatch_patch/releases/download/"
+    "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU_KernelPatch_patch/releases/download/"
     f"{KPM_TOOLS_VERSION}"
 )
 KPM_KPIMG_URL = f"{KPM_TOOLS_BASE}/kpimg"
