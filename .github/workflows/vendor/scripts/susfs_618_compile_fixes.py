@@ -198,6 +198,8 @@ def add_missing_prototypes(root: str) -> None:
 
 SVC_PROTOS = """int susfs_security_context_to_sid(const char *scontext, u32 scontext_len, u32 *sid, gfp_t gfp);
 int susfs_security_context_str_to_sid(const char *scontext, u32 *sid, gfp_t gfp);
+int susfs_security_context_to_sid_default(const char *scontext, u32 scontext_len, u32 *sid, u32 def_sid, gfp_t gfp_flags);
+int susfs_security_context_to_sid_force(const char *scontext, u32 scontext_len, u32 *sid);
 void susfs_security_compute_av_user(u32 ssid, u32 tsid, u16 tclass, struct av_decision *avd);
 
 """
