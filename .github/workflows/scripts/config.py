@@ -36,7 +36,7 @@ _susfs_version_cache: Optional[str] = None
 
 
 def get_susfs_version() -> str:
-    """从 ShirkNeko/susfs4ksu 读取 SUSFS_VERSION，结果缓存，读取失败用已知版本兜底。"""
+    """从 simonpunk/susfs4ksu 读取 SUSFS_VERSION，结果缓存，读取失败用已知版本兜底。"""
     global _susfs_version_cache
     if _susfs_version_cache is not None:
         return _susfs_version_cache
@@ -44,7 +44,7 @@ def get_susfs_version() -> str:
     context = ssl.create_default_context()
     for branch in SUSFS_VERSION_BRANCHES:
         url = (
-            f"https://raw.githubusercontent.com/ShirkNeko/susfs4ksu/{branch}"
+            f"https://gitlab.com/simonpunk/susfs4ksu/-/raw/{branch}"
             "/kernel_patches/include/linux/susfs.h"
         )
         try:
@@ -102,8 +102,8 @@ ANDROID_KERNEL_MAP = {
 
 # Stable / Dev 固定映射到 SukiSU-Ultra 的构建分支，Custom 使用用户输入的分支。
 KSU_BRANCH_BY_VERSION = {
-    KSUVersion.STABLE.value: "builtin",
-    KSUVersion.DEV.value: "builtin-new",
+    KSUVersion.STABLE.value: "builtin-old",
+    KSUVersion.DEV.value: "builtin",
 }
 KSU_CUSTOM_FALLBACK_BRANCH = KSU_BRANCH_BY_VERSION[KSUVersion.DEV.value]
 
@@ -119,11 +119,11 @@ PAGE_SIZE_16K_KERNELS = ("6.1", "6.6", "6.12", "6.18")
 KSU_REPO_CONFIG = {
     "repo_url": "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU.git",
     # setup.sh 固定从 main 获取；脚本本身接受任意分支 / tag / commit 作为第一个参数
-    "setup_script": "https://git.zako.shirkneko.top:20004/api/v1/repos/shirkneko/SukiSU/raw/kernel/build-all.sh?ref=main",
+    "setup_script": "https://git.zako.shirkneko.top:20004/api/v1/repos/shirkneko/SukiSU/raw/kernel/setup.sh?ref=main",
 }
 
 SUSFS_REPO_CONFIG = {
-    # 5.10 / 5.15 / 6.1 / 6.6 使用 ShirkNeko fork；6.12 目前只有 simonpunk 分支。
+    # ShirkNeko/susfs4ksu 已不可用，全部使用 simonpunk 上游。
     "default_url": "https://gitlab.com/simonpunk/susfs4ksu.git",
     "android16_url": "https://gitlab.com/simonpunk/susfs4ksu.git",
 }
@@ -164,9 +164,10 @@ LEGACY_FIXES = {
 OP8E_PATCH_URL = "https://github.com/zzh20188/GKI_KernelSU_SUSFS/raw/refs/heads/dev/hmbird_patch.c"
 
 # KPM 修补工具（SukiSU_KernelPatch_patch releases）
+# 自建 Gitea 上没有 0.14.0 这个 release（只有 kpm-ci），继续使用 GitHub 上的发布版。
 KPM_TOOLS_VERSION = "0.14.0"
 KPM_TOOLS_BASE = (
-    "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU_KernelPatch_patch/releases/download/"
+    "https://github.com/SukiSU-Ultra/SukiSU_KernelPatch_patch/releases/download/"
     f"{KPM_TOOLS_VERSION}"
 )
 KPM_KPIMG_URL = f"{KPM_TOOLS_BASE}/kpimg"
@@ -255,9 +256,9 @@ class BuildConfig:
         if self.kernelsu_branch and not validate_ref(self.kernelsu_branch):
             raise ValueError(f"无效的 SukiSU 分支: {self.kernelsu_branch}")
         if not self.use_susfs and self.kernelsu_version == KSUVersion.STABLE.value:
-            # builtin 分支没有 CONFIG_KSU_HACK_ARM64_BRANCH_LINK，无 SUSFS 时必须用 builtin-new
+            # builtin-old 分支没有 CONFIG_KSU_HACK_ARM64_BRANCH_LINK，无 SUSFS 时必须用 builtin
             _logger.warning(
-                "未启用 SUSFS：builtin 分支没有 branch link 钩子，自动改用 Dev(builtin-new)"
+                "未启用 SUSFS：builtin-old 分支没有 branch link 钩子，自动改用 Dev(builtin)"
             )
             self.kernelsu_version = KSUVersion.DEV.value
 

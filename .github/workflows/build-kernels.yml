@@ -17,7 +17,7 @@ on:
           - Custom(自定义)
         default: Stable(标准)
       kernelsu_branch:
-        description: '自定义 SukiSU 分支 / tag / commit（仅 Custom 时使用，留空回退 builtin-new）'
+        description: '自定义 SukiSU 分支 / tag / commit（仅 Custom 时使用，留空回退 builtin）'
         required: false
         type: string
         default: ''

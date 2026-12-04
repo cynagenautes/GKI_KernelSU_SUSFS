@@ -185,8 +185,8 @@ def parse_sha256sums(file_path: str) -> list:
 
 
 KSU_REF_BY_VERSION = {
-    "Stable(标准)": "builtin",
-    "Dev(开发)": "builtin-new",
+    "Stable(标准)": "builtin-old",
+    "Dev(开发)": "builtin",
 }
 
 

@@ -394,8 +394,8 @@ PY
 
 collect_ksu_options() {
     local -a labels=(
-        "Stable(标准) -> builtin"
-        "Dev(开发) -> builtin-new"
+        "Stable(标准) -> builtin-old"
+        "Dev(开发) -> builtin"
         "Custom(自定义) -> 手动输入分支"
     )
     local ksu_default=0
@@ -411,7 +411,7 @@ collect_ksu_options() {
     KSU_VERSION="${SELECTED%% ->*}"
 
     if [ "$KSU_VERSION" = "Custom(自定义)" ]; then
-        KSU_BRANCH="$(read_value "SukiSU 分支 / tag / commit" "${KSU_BRANCH:-builtin-new}")"
+        KSU_BRANCH="$(read_value "SukiSU 分支 / tag / commit" "${KSU_BRANCH:-builtin}")"
         if ! [[ "$KSU_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/~^-]*$ ]]; then
             echo "分支名包含不安全字符，已取消。"
             return 1
@@ -434,7 +434,7 @@ collect_flags() {
 
     if ask_yn "启用 SUSFS?" "$SUSFS"; then SUSFS="y"; else SUSFS="n"; fi
     if [ "$SUSFS" = "n" ] && [ "$KSU_VERSION" = "Stable(标准)" ]; then
-        echo "未启用 SUSFS 时 builtin 没有 branch link 钩子，已改用 Dev(builtin-new)。"
+        echo "未启用 SUSFS 时 builtin-old 没有 branch link 钩子，已改用 Dev(builtin)。"
         KSU_VERSION="Dev(开发)"
         KSU_BRANCH=""
     fi

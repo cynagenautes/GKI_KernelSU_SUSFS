@@ -63,7 +63,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         "--ksu-version",
         choices=[v.value for v in KSUVersion],
         default=KSUVersion.STABLE.value,
-        help="Stable=builtin, Dev=builtin-new, Custom=使用 --ksu-branch",
+        help="Stable=builtin-old, Dev=builtin, Custom=使用 --ksu-branch",
     )
     parser.add_argument("--ksu-branch", default=None, help="Custom 模式下使用的 SukiSU 分支 / tag / commit")
     parser.add_argument("--ksu-commit", default=None, help="SukiSU commit（优先级高于版本和分支）")

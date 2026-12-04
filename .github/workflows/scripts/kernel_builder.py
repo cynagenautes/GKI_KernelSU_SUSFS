@@ -875,7 +875,7 @@ CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
     def _fix_kallsyms_on_each_symbol(self):
         """5.15 旧分支把 kallsyms_on_each_symbol 放在 CONFIG_LIVEPATCH 里。
 
-        SukiSU builtin-new 的 kallsyms_common.h 会直接调用它；GKI defconfig
+        SukiSU builtin 的 kallsyms_common.h 会直接调用它；GKI defconfig
         没有开启 LIVEPATCH 时，vmlinux 链接会报 undefined symbol。
         这里移除该函数的 CONFIG_LIVEPATCH 包裹（等价于上游后续修复），
         对 6.1+ 已经无条件编译的内核是空操作。
@@ -1209,14 +1209,14 @@ CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
         ]
 
     def _ksu_supports_inline_hook(self) -> bool:
-        """builtin-new 用 KSU_SUSFS_INLINE_HOOK 选择 SUSFS 内联钩子；builtin 没有这个符号。"""
+        """builtin 用 KSU_SUSFS_INLINE_HOOK 选择 SUSFS 内联钩子；builtin-old 没有这个符号。"""
         return any(
             path.exists() and "config KSU_SUSFS_INLINE_HOOK" in self._read(path)
             for path in self._ksu_kconfigs()
         )
 
     def _ksu_supports_branch_link_hook(self) -> bool:
-        """无 SUSFS 时用 KSU_HACK_ARM64_BRANCH_LINK 作为钩子；builtin 分支没有该符号。"""
+        """无 SUSFS 时用 KSU_HACK_ARM64_BRANCH_LINK 作为钩子；builtin-old 分支没有该符号。"""
         return any(
             path.exists() and "config KSU_HACK_ARM64_BRANCH_LINK" in self._read(path)
             for path in self._ksu_kconfigs()
@@ -1254,8 +1254,8 @@ CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
             if not self._ksu_supports_branch_link_hook():
                 raise RuntimeError(
                     "当前 SukiSU 分支没有 CONFIG_KSU_HACK_ARM64_BRANCH_LINK，"
-                    "无法在不打 SUSFS 补丁时获得 root；请使用 Dev(builtin-new) "
-                    "或 Custom 的 builtin-new 分支"
+                    "无法在不打 SUSFS 补丁时获得 root；请使用 Dev(builtin) "
+                    "或 Custom 的 builtin 分支"
                 )
             logger.info("无 SUSFS 构建：使用 CONFIG_KSU_HACK_ARM64_BRANCH_LINK 钩子")
             self._append(config_file, "CONFIG_KSU_SUSFS=n\n")
