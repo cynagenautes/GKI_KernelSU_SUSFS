@@ -968,7 +968,27 @@ CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
         self.ksu_ref_actual = branch or ref
         logger.info("KernelSU 实际版本: %s (%s)", self.ksu_ref_actual, self.ksu_commit_actual)
 
+        self._fix_kernelsu_avc_has_perm(ksu_dir)
         self._fix_kernelsu_newer_kernels(ksu_dir)
+
+    def _fix_kernelsu_avc_has_perm(self, ksu_dir: Path):
+        """avc_has_perm() 在 6.4 去掉了 struct selinux_state 参数。
+
+        SukiSU 只按 security.h 里是否存在 struct selinux_state 判断，而该结构体
+        在 6.4+ 依然存在，导致 6.6+ 上传入多余参数。补上内核版本判断。
+        """
+        path = ksu_dir / "kernel/include/util.h"
+        if not path.exists():
+            return
+        old = "#if defined(KSU_COMPAT_HAS_SELINUX_STATE)\n#define ksu_avc_has_perm_compat("
+        new = (
+            "#if defined(KSU_COMPAT_HAS_SELINUX_STATE) && "
+            "LINUX_VERSION_CODE < KERNEL_VERSION(6, 4, 0)\n#define ksu_avc_has_perm_compat("
+        )
+        content = self._read(path)
+        if old in content:
+            self._write(path, content.replace(old, new))
+            logger.info("KernelSU 兼容: avc_has_perm 仅在 6.4 以下传入 selinux_state (%s)", path)
 
     def _fix_kernelsu_newer_kernels(self, ksu_dir: Optional[Path] = None):
         """6.12+ 的 KernelSU 兼容修复。
@@ -988,24 +1008,37 @@ CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
         if ksu_dir is not None:
             roots.insert(0, ksu_dir / "kernel")
 
+        # (文件, 原文, 替换, 说明, 仅当该文件存在时才处理)
+        # selinux_hide 的两项只针对旧布局（有 downstream/slow_avc_audit_defs.h）；
+        # 新布局里 selinux_hide_arm64.c 先有 static 声明，去掉 static 反而会冲突。
         replacements = (
             (
                 "feature/selinux_hide.c",
                 "static bool ksu_selinux_hide_enabled __read_mostly = true;",
                 "bool ksu_selinux_hide_enabled __read_mostly = true;",
                 "导出 ksu_selinux_hide_enabled",
+                "downstream/slow_avc_audit_defs.h",
             ),
             (
                 "downstream/slow_avc_audit_defs.h",
                 "static bool ksu_selinux_hide_enabled;",
                 "extern bool ksu_selinux_hide_enabled;",
                 "slow_avc_audit_defs.h 改为 extern 声明",
+                None,
             ),
             (
                 "Makefile",
                 "CFLAGS_ksu.o += -g0 -fno-unwind-tables",
                 "CFLAGS_ksu.o += -g -fno-unwind-tables",
                 "去掉 -g0，gendwarfksyms 需要 DWARF 调试信息",
+                None,
+            ),
+            (
+                "kbuild-config/cflags.mk",
+                "CFLAGS_core/init.o += -g0 -fno-unwind-tables",
+                "CFLAGS_core/init.o += -g -fno-unwind-tables",
+                "去掉 -g0，gendwarfksyms 需要 DWARF 调试信息",
+                None,
             ),
         )
 
@@ -1013,7 +1046,9 @@ CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
         for root in roots:
             if not root.exists():
                 continue
-            for rel, old, new, desc in replacements:
+            for rel, old, new, desc, requires in replacements:
+                if requires and not (root / requires).exists():
+                    continue
                 path = root / rel
                 if not path.exists():
                     continue
