@@ -12,3 +12,7 @@ These files are copied from [WildKernels/GKI_KernelSU_SUSFS](https://github.com/
 - `scripts/bbg_618_compat.py`: Baseband-guard `blkdev_get_no_open()` compatibility for 6.18.
 
 Source revision: WildKernels/GKI_KernelSU_SUSFS master as of 2026-11-14.
+
+`susfs618/kernel_patches/` was later updated to SUSFS v2.4.0 (simonpunk/susfs4ksu
+`gki-android16-6.12` at 6fad341f): `fs/susfs.c` and the headers are copied as-is,
+and the 6.12 patch changes since a3d321a2 were carried over to the 6.18 patch.
