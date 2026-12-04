@@ -106,6 +106,9 @@ KSU_BRANCH_BY_VERSION = {
     KSUVersion.DEV.value: "builtin",
 }
 KSU_CUSTOM_FALLBACK_BRANCH = KSU_BRANCH_BY_VERSION[KSUVersion.DEV.value]
+# builtin-old 的 LSM 钩子不支持 6.8+ 的 security_add_hooks(lsm_id) 接口，
+# 这些内核线的 Stable 构建自动改用 Dev(builtin)。
+KSU_STABLE_UNSUPPORTED_KERNELS = ("6.12", "6.18")
 
 PAGE_SIZES = ("4k", "16k")
 # Kleaf --page_size 只在这些构建分支上可用
@@ -259,6 +262,15 @@ class BuildConfig:
             # builtin-old 分支没有 CONFIG_KSU_HACK_ARM64_BRANCH_LINK，无 SUSFS 时必须用 builtin
             _logger.warning(
                 "未启用 SUSFS：builtin-old 分支没有 branch link 钩子，自动改用 Dev(builtin)"
+            )
+            self.kernelsu_version = KSUVersion.DEV.value
+        if (
+            self.kernelsu_version == KSUVersion.STABLE.value
+            and self.kernel_version in KSU_STABLE_UNSUPPORTED_KERNELS
+        ):
+            _logger.warning(
+                "Kernel %s：builtin-old 不支持该内核的 LSM 接口，自动改用 Dev(builtin)",
+                self.kernel_version,
             )
             self.kernelsu_version = KSUVersion.DEV.value
 
